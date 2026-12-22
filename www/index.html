@@ -6917,5 +6917,32 @@ void main() {
  else setTimeout(mulai,1500);
 })();
 </script>
+<script>
+(function(){
+ function mulai(){
+  var Cap=window.Capacitor;if(!Cap||!Cap.Plugins||!Cap.Plugins.AdMob)return;
+  var AdMob=Cap.Plugins.AdMob;
+  // iklan layar kebak pas mlebu aplikasi, sepisan
+  setTimeout(function(){
+   AdMob.prepareInterstitial({adId:'ca-app-pub-3940256099942544/1033173712',isTesting:true})
+    .then(function(){return AdMob.showInterstitial();}).catch(function(e){console.log(e)});
+  },3500);
+  // tombol iklan berhadiah nang njero game
+  var b=document.createElement('button');
+  b.textContent='🎁 IKLAN +Rp5.000';
+  b.style.cssText='position:fixed;left:10px;top:118px;z-index:99998;background:#ff8c00;color:#fff;border:2px solid #fff;border-radius:999px;padding:9px 13px;font-weight:800;font-size:13px;box-shadow:0 3px 10px rgba(0,0,0,.35)';
+  b.onclick=function(){
+   b.textContent='⏳ Nyiapke iklan…';
+   AdMob.prepareRewardVideoAd({adId:'ca-app-pub-3940256099942544/5224354917',isTesting:true})
+    .then(function(){return AdMob.showRewardVideoAd();})
+    .then(function(){b.textContent='✅ Hadiah Rp5.000';setTimeout(function(){b.textContent='🎁 IKLAN +Rp5.000'},3000);})
+    .catch(function(e){b.textContent='🎁 IKLAN +Rp5.000';console.log(e)});
+  };
+  document.body.appendChild(b);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(mulai,2000)});
+ else setTimeout(mulai,2000);
+})();
+</script>
 </body>
 </html>
