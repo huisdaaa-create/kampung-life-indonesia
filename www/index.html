@@ -6941,12 +6941,29 @@ void main() {
   var b=document.createElement('button');
   b.textContent='🎁 IKLAN +Rp5.000';
   b.style.cssText='position:fixed;left:10px;top:118px;z-index:99998;background:#ff8c00;color:#fff;border:2px solid #fff;border-radius:999px;padding:9px 13px;font-weight:800;font-size:13px;box-shadow:0 3px 10px rgba(0,0,0,.35)';
-  b.onclick=function(){
-   b.textContent='⏳ Nyiapke iklan…';
+  var siap=false,proses=false;
+  function siapke(){
    AdMob.prepareRewardVideoAd({adId:'ca-app-pub-9499851640786331/2094841839',isTesting:false})
-    .then(function(){return AdMob.showRewardVideoAd();})
-    .then(function(){var nm=window.KL_TAMBAH_HADIAH&&window.KL_TAMBAH_HADIAH();b.textContent=nm?'✅ +Rp5.000 mlebu, metu-mlebu maneh':'✅ Hadiah Rp5.000';setTimeout(function(){b.textContent='🎁 IKLAN +Rp5.000'},5000);})
-    .catch(function(e){b.textContent='🎁 IKLAN +Rp5.000';console.log(e)});
+    .then(function(){siap=true;}).catch(function(e){siap=false;console.log(e)});
+  }
+  if(AdMob.addListener){
+   AdMob.addListener('onRewardedVideoAdLoaded',function(){siap=true;});
+   AdMob.addListener('onRewardedVideoAdReward',function(){
+     var nm=window.KL_TAMBAH_HADIAH&&window.KL_TAMBAH_HADIAH();
+     b.textContent=nm?'✅ +Rp5.000 mlebu, metu-mlebu maneh':'✅ Hadiah Rp5.000';
+     setTimeout(function(){b.textContent='🎁 IKLAN +Rp5.000'},6000);
+   });
+   AdMob.addListener('onRewardedVideoAdDismissed',function(){siap=false;proses=false;siapke();});
+   AdMob.addListener('onRewardedVideoAdFailedToLoad',function(){siap=false;});
+  }
+  siapke();
+  b.onclick=function(){
+   if(proses)return;
+   if(!siap){b.textContent='⏳ Iklan durung siap, enteni…';siapke();
+     setTimeout(function(){if(!proses)b.textContent=siap?'🎁 IKLAN +Rp5.000':'🎁 Coba maneh, iklan durung ana';},8000);return;}
+   proses=true;b.textContent='⏳ Mbukak iklan…';
+   AdMob.showRewardVideoAd().then(function(){proses=false;siap=false;siapke();})
+    .catch(function(e){proses=false;b.textContent='🎁 Coba maneh';siapke();console.log(e)});
   };
   document.body.appendChild(b);
  }
