@@ -1,1 +1,1 @@
-{"appId":"app.web.kampung_life_indonesia.twa","appName":"Kampung Life Indonesia","webDir":"www"}
+{"appId": "app.web.kampung_life_indonesia.twa", "appName": "Kampung Life", "webDir": "www", "server": {"allowNavigation": ["kampung-life-indonesia.web.app", "kampung-life-indonesia.firebaseapp.com", "accounts.google.com", "*.google.com", "*.googleapis.com", "*.firebaseapp.com", "*.web.app"]}}
