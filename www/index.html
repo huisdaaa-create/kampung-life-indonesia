@@ -8,6 +8,16 @@
  var KEY='kl_apk_db_v1';
  function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
  function save(db){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+ var BKEY='kl_bonus_v1',loadedBonus={};
+ function bonus(){try{return JSON.parse(localStorage.getItem(BKEY))||{}}catch(e){return{}}}
+ window.KL_TAMBAH_HADIAH=function(){
+   var db=load(),col=db['kampung_life_profiles']||{},best=null,bestT='';
+   Object.keys(col).forEach(function(id){var v=col[id];if(v&&v.profileName&&(v.savedAt||'')>=bestT){bestT=v.savedAt||'';best=v.profileName;}});
+   if(!best)return null;
+   var b=bonus();b[best]=(b[best]||0)+5000;localStorage.setItem(BKEY,JSON.stringify(b));return best;
+ };
+ function salin(v){try{return JSON.parse(JSON.stringify(v))}catch(e){return v}}
+
  var orig=window.fetch.bind(window);
  window.fetch=function(input,init){
   var url=typeof input==='string'?input:(input&&input.url)||'';
@@ -16,9 +26,9 @@
    var req={};try{req=JSON.parse((init&&init.body)||'{}')}catch(e){}
    var a=req.action,args=req.args||{},col=args.collection||'items',db=load();db[col]=db[col]||{};
    function resp(d){return new Response(JSON.stringify({data:d}),{status:200,headers:{'content-type':'application/json'}})}
-   if(a==='records.list')return resp({records:Object.keys(db[col]).map(function(id){return{id:id,value:db[col][id]}}),next_cursor:null});
-   if(a==='records.create'){var id='lokal-'+Date.now();db[col][id]=args.value;save(db);return resp({id:id});}
-   if(a==='records.replace'||a==='records.put'){db[col][args.id]=args.value;save(db);return resp({id:args.id});}
+   if(a==='records.list')return resp({records:Object.keys(db[col]).map(function(id){var v=salin(db[col][id]);if(col==='kampung_life_profiles'&&v&&v.profileName&&v.game&&typeof v.game.money==='number'){var b=bonus()[v.profileName]||0;if(!(v.profileName in loadedBonus))loadedBonus[v.profileName]=b;v.game.money+=b;}return{id:id,value:v}}),next_cursor:null});
+   if(a==='records.create'){var id='lokal-'+Date.now();var v=salin(args.value);if(col==='kampung_life_profiles'&&v&&v.profileName&&v.game&&typeof v.game.money==='number')v.game.money-=(loadedBonus[v.profileName]||0);db[col][id]=v;save(db);return resp({id:id});}
+   if(a==='records.replace'||a==='records.put'){var v=salin(args.value);if(col==='kampung_life_profiles'&&v&&v.profileName&&v.game&&typeof v.game.money==='number')v.game.money-=(loadedBonus[v.profileName]||0);db[col][args.id]=v;save(db);return resp({id:args.id});}
    if(a==='records.delete'){delete db[col][args.id];save(db);return resp({ok:true});}
    if(a==='records.get')return resp({record:db[col][args.id]?{id:args.id,value:db[col][args.id]}:null});
    return resp({ok:true});
@@ -6906,11 +6916,11 @@ void main() {
  function mulai(){
   var Cap=window.Capacitor; if(!Cap||!Cap.Plugins||!Cap.Plugins.AdMob)return;
   var AdMob=Cap.Plugins.AdMob;
-  AdMob.initialize({initializeForTesting:true}).then(function(){
-   return AdMob.showBanner({adId:'ca-app-pub-3940256099942544/6300978111',adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:0,isTesting:true});
+  AdMob.initialize({initializeForTesting:false}).then(function(){
+   return AdMob.showBanner({adId:'ca-app-pub-9499851640786331/9429397215',adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:0,isTesting:false});
   }).catch(function(e){console.log('AdMob',e)});
   window.KL_IKLAN_HADIAH=function(){
-   AdMob.prepareRewardVideoAd({adId:'ca-app-pub-3940256099942544/5224354917',isTesting:true}).then(function(){return AdMob.showRewardVideoAd();}).catch(function(e){console.log(e)});
+   AdMob.prepareRewardVideoAd({adId:'ca-app-pub-9499851640786331/2094841839',isTesting:false}).then(function(){return AdMob.showRewardVideoAd();}).catch(function(e){console.log(e)});
   };
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(mulai,1500)});
@@ -6924,7 +6934,7 @@ void main() {
   var AdMob=Cap.Plugins.AdMob;
   // iklan layar kebak pas mlebu aplikasi, sepisan
   setTimeout(function(){
-   AdMob.prepareInterstitial({adId:'ca-app-pub-3940256099942544/1033173712',isTesting:true})
+   AdMob.prepareInterstitial({adId:'ca-app-pub-9499851640786331/5480066426',isTesting:false})
     .then(function(){return AdMob.showInterstitial();}).catch(function(e){console.log(e)});
   },3500);
   // tombol iklan berhadiah nang njero game
@@ -6933,9 +6943,9 @@ void main() {
   b.style.cssText='position:fixed;left:10px;top:118px;z-index:99998;background:#ff8c00;color:#fff;border:2px solid #fff;border-radius:999px;padding:9px 13px;font-weight:800;font-size:13px;box-shadow:0 3px 10px rgba(0,0,0,.35)';
   b.onclick=function(){
    b.textContent='⏳ Nyiapke iklan…';
-   AdMob.prepareRewardVideoAd({adId:'ca-app-pub-3940256099942544/5224354917',isTesting:true})
+   AdMob.prepareRewardVideoAd({adId:'ca-app-pub-9499851640786331/2094841839',isTesting:false})
     .then(function(){return AdMob.showRewardVideoAd();})
-    .then(function(){b.textContent='✅ Hadiah Rp5.000';setTimeout(function(){b.textContent='🎁 IKLAN +Rp5.000'},3000);})
+    .then(function(){var nm=window.KL_TAMBAH_HADIAH&&window.KL_TAMBAH_HADIAH();b.textContent=nm?'✅ +Rp5.000 mlebu, metu-mlebu maneh':'✅ Hadiah Rp5.000';setTimeout(function(){b.textContent='🎁 IKLAN +Rp5.000'},5000);})
     .catch(function(e){b.textContent='🎁 IKLAN +Rp5.000';console.log(e)});
   };
   document.body.appendChild(b);
