@@ -1,3 +1,33 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Kampung Life Indonesia</title><style>html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#7ec850}iframe{border:0;width:100%;height:100%;display:block}</style></head><body><iframe src="https://www.meta.ai/share/a/0bc3f0d2-311a-4821-86af-7dfe9643ab5f" allow="autoplay; fullscreen"></iframe><script>
-(async()=>{try{const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AdMob;if(!A)return;await A.initialize({initializeForTesting:true});await A.showBanner({adId:"ca-app-pub-3940256099942544/6300978111",adSize:"BANNER",position:"BOTTOM_CENTER",isTesting:true});await A.prepareInterstitial({adId:"ca-app-pub-3940256099942544/1033173712",isTesting:true});setTimeout(()=>A.showInterstitial().catch(()=>{}),3000);}catch(e){}})();
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Kampung Life Indonesia</title>
+<style>body{margin:0;font-family:Arial;background:#7ec850;overflow:hidden} #hud{position:fixed;top:0;left:0;right:0;background:rgba(0,0,0,.55);color:#fff;padding:8px;font-weight:bold;z-index:5} button{padding:14px 20px;border:0;border-radius:14px;font-size:18px;font-weight:bold;background:#ff9800;color:#fff} #menu{position:fixed;inset:0;background:linear-gradient(#87ceeb,#7ec850);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:10;text-align:center} canvas{display:block} #joy{position:fixed;left:20px;bottom:80px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.35);z-index:6} #stick{width:50px;height:50px;border-radius:50%;background:#fff;position:absolute;left:30px;top:30px} #act{position:fixed;right:20px;bottom:95px;z-index:6}</style></head>
+<body><div id="menu"><h1>🏡 KAMPUNG LIFE<br>INDONESIA</h1><div id="prof"></div><button id="lanjut">▶ LANJUT</button><button id="baru" style="background:#4caf50">MAIN BARU</button><small>Tanpa login Google</small></div>
+<div id="hud"></div><canvas id="c"></canvas><div id="joy"><div id="stick"></div></div><button id="act">AKSI</button>
+<script>
+let save=JSON.parse(localStorage.getItem('kampungSave')||'null');
+if(!save){save={nama:'Khamdih',hari:21,uang:6782500,lapar:80,haus:80,x:200,y:300};localStorage.setItem('kampungSave',JSON.stringify(save));}
+prof.textContent=save.nama+' • Hari '+save.hari+' • Rp'+save.uang.toLocaleString('id-ID');
+lanjut.textContent='▶ LANJUT: '+save.nama+' Hari '+save.hari;
+function simpan(){localStorage.setItem('kampungSave',JSON.stringify(save));}
+baru.onclick=()=>{if(confirm('Gawe profil anyar? Profil lawas ilang.')){save={nama:prompt('Jenengmu?','Khamdih')||'Khamdih',hari:1,uang:50000,lapar:100,haus:100,x:200,y:300};simpan();mulai();}};
+lanjut.onclick=mulai;
+let main=false,dx=0,dy=0;const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+function resize(){cv.width=innerWidth;cv.height=innerHeight}addEventListener('resize',resize);resize();
+const tempat=[{n:'🌾 Sawah',x:80,y:120,c:'#cddc39'},{n:'🍚 Warung Makan',x:innerWidth-150,y:120,c:'#ffcc80'},{n:'🏪 Warung',x:80,y:innerHeight-260,c:'#90caf9'},{n:'🏠 Omah',x:innerWidth-150,y:innerHeight-260,c:'#ef9a9a'}];
+function mulai(){menu.style.display='none';main=true;loop();}
+function loop(){if(!main)return;save.x=Math.max(20,Math.min(cv.width-20,save.x+dx*3));save.y=Math.max(70,Math.min(cv.height-90,save.y+dy*3));
+ctx.fillStyle='#7ec850';ctx.fillRect(0,0,cv.width,cv.height);ctx.fillStyle='#bcaaa4';ctx.fillRect(cv.width/2-35,0,70,cv.height);ctx.fillRect(0,cv.height/2-35,cv.width,70);
+tempat.forEach(t=>{ctx.fillStyle=t.c;ctx.fillRect(t.x,t.y,110,80);ctx.fillStyle='#000';ctx.font='bold 15px Arial';ctx.fillText(t.n,t.x+5,t.y+40);});
+ctx.font='42px Arial';ctx.fillText('🧍',save.x-20,save.y+15);ctx.font='bold 14px Arial';ctx.fillText(save.nama,save.x-25,save.y-28);
+hud.textContent='👤 '+save.nama+'  📅 Hari '+save.hari+'  💰 Rp'+save.uang.toLocaleString('id-ID')+'  🍚 '+Math.round(save.lapar)+'%  💧 '+Math.round(save.haus)+'%';
+requestAnimationFrame(loop);}
+setInterval(()=>{if(main){save.lapar=Math.max(0,save.lapar-.2);save.haus=Math.max(0,save.haus-.3);simpan();}},1000);
+act.onclick=()=>{let t=tempat.find(t=>save.x>t.x-30&&save.x<t.x+140&&save.y>t.y-30&&save.y<t.y+110);if(!t){alert('Cedhakno sawah / warung / omah dhisik');return;}
+if(t.n.includes('Sawah')){save.uang+=50000;alert('Panen! +Rp50.000');}
+else if(t.n.includes('Makan')){if(save.uang>=15000){save.uang-=15000;save.lapar=100;save.haus=100;alert('Wareg! -Rp15.000');}}
+else if(t.n.includes('Warung')){save.uang-=5000;save.haus=100;alert('Ngombe! -Rp5.000');}
+else{save.hari++;save.lapar=100;save.haus=100;alert('Turu. Saiki Hari '+save.hari);}
+simpan();};
+let joyEl=document.getElementById('joy');
+joyEl.addEventListener('touchmove',e=>{e.preventDefault();let r=joyEl.getBoundingClientRect(),t=e.touches[0];dx=Math.max(-1,Math.min(1,(t.clientX-r.left-55)/40));dy=Math.max(-1,Math.min(1,(t.clientY-r.top-55)/40));stick.style.left=(30+dx*30)+'px';stick.style.top=(30+dy*30)+'px';},{passive:false});
+joyEl.addEventListener('touchend',()=>{dx=dy=0;stick.style.left='30px';stick.style.top='30px';});
 </script></body></html>
