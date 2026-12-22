@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Kampung Life Indonesia</title><style>html,body{margin:0;height:100%;background:#14532d}iframe{border:0;width:100%;height:100%;display:block}#hadiah{position:fixed;right:10px;bottom:64px;z-index:9;border:0;border-radius:999px;padding:10px 14px;background:#f97316;color:#fff;font-weight:700;box-shadow:0 2px 8px #0006}</style></head><body><iframe id="game" src="https://kampung-life-indonesia.web.app" allow="autoplay; fullscreen"></iframe><button id="hadiah">🎁 Iklan Hadiah</button><script>
+const IDS={banner:'ca-app-pub-3940256099942544/6300978111',interstitial:'ca-app-pub-3940256099942544/1033173712',reward:'ca-app-pub-3940256099942544/5224354917'};
+async function ads(){try{const A=window.Capacitor?.Plugins?.AdMob;if(!A)return;await A.initialize({initializeForTesting:true});
+await A.showBanner({adId:IDS.banner,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:0,isTesting:true});
+await A.prepareInterstitial({adId:IDS.interstitial,isTesting:true});setTimeout(()=>A.showInterstitial().catch(()=>{}),2500);
+document.getElementById('hadiah').onclick=async()=>{try{await A.prepareRewardVideoAd({adId:IDS.reward,isTesting:true});const r=await A.showRewardVideoAd();document.getElementById('game').contentWindow.postMessage({type:'IKLAN_HADIAH_SELESAI',reward:r},'*');}catch(e){alert('Iklan durung siap, coba maneh sedhela.')}};
+}catch(e){console.log(e)}}
+window.addEventListener('load',()=>setTimeout(ads,800));
+</script></body></html>
