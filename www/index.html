@@ -1,9 +1,8 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Kampung Life Indonesia</title><style>html,body{margin:0;height:100%;background:#14532d}iframe{border:0;width:100%;height:100%;display:block}#hadiah{position:fixed;right:10px;bottom:64px;z-index:9;border:0;border-radius:999px;padding:10px 14px;background:#f97316;color:#fff;font-weight:700;box-shadow:0 2px 8px #0006}</style></head><body><iframe id="game" src="https://kampung-life-indonesia.web.app" allow="autoplay; fullscreen"></iframe><button id="hadiah">🎁 Iklan Hadiah</button><script>
-const IDS={banner:'ca-app-pub-3940256099942544/6300978111',interstitial:'ca-app-pub-3940256099942544/1033173712',reward:'ca-app-pub-3940256099942544/5224354917'};
-async function ads(){try{const A=window.Capacitor?.Plugins?.AdMob;if(!A)return;await A.initialize({initializeForTesting:true});
-await A.showBanner({adId:IDS.banner,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:0,isTesting:true});
-await A.prepareInterstitial({adId:IDS.interstitial,isTesting:true});setTimeout(()=>A.showInterstitial().catch(()=>{}),2500);
-document.getElementById('hadiah').onclick=async()=>{try{await A.prepareRewardVideoAd({adId:IDS.reward,isTesting:true});const r=await A.showRewardVideoAd();document.getElementById('game').contentWindow.postMessage({type:'IKLAN_HADIAH_SELESAI',reward:r},'*');}catch(e){alert('Iklan durung siap, coba maneh sedhela.')}};
-}catch(e){console.log(e)}}
-window.addEventListener('load',()=>setTimeout(ads,800));
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Kampung Life Indonesia</title><style>body{margin:0;font-family:sans-serif;background:#7ec850;color:#123;text-align:center;padding:20vh 20px}button{font-size:22px;font-weight:bold;padding:16px 28px;border:0;border-radius:16px;background:#ffcf3f}</style></head><body><h1>KAMPUNG LIFE<br>INDONESIA</h1><p>Memuat permainan...</p><button id="main">MULAI MAIN</button><script>
+const IDS={banner:'ca-app-pub-3940256099942544/6300978111',inter:'ca-app-pub-3940256099942544/1033173712',reward:'ca-app-pub-3940256099942544/5224354917'};
+async function ads(){try{const A=window.Capacitor.Plugins.AdMob;await A.initialize({initializeForTesting:true});await A.showBanner({adId:IDS.banner,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',isTesting:true});await A.prepareInterstitial({adId:IDS.inter,isTesting:true});}catch(e){console.log(e)}}
+let masuk=false;
+async function mulai(){if(masuk)return;masuk=true;try{await window.Capacitor.Plugins.AdMob.showInterstitial()}catch(e){}location.replace('https://kampung-life-indonesia.web.app/')}
+document.getElementById('main').onclick=mulai;
+window.addEventListener('load',()=>{ads();setTimeout(mulai,4000)});
 </script></body></html>
