@@ -3,7 +3,30 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kampung Life Indonesia</title><meta name="theme-color" content="#2e7d32"><meta name="mobile-web-app-capable" content="yes">
+  <title>Kampung Life Indonesia</title><script>
+(function(){
+ var KEY='kl_apk_db_v1';
+ function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
+ function save(db){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+ var orig=window.fetch.bind(window);
+ window.fetch=function(input,init){
+  var url=typeof input==='string'?input:(input&&input.url)||'';
+  if(url!=='actions'&&!url.endsWith('/actions'))return orig(input,init);
+  return (async function(){
+   var req={};try{req=JSON.parse((init&&init.body)||'{}')}catch(e){}
+   var a=req.action,args=req.args||{},col=args.collection||'items',db=load();db[col]=db[col]||{};
+   function resp(d){return new Response(JSON.stringify({data:d}),{status:200,headers:{'content-type':'application/json'}})}
+   if(a==='records.list')return resp({records:Object.keys(db[col]).map(function(id){return{id:id,value:db[col][id]}}),next_cursor:null});
+   if(a==='records.create'){var id='lokal-'+Date.now();db[col][id]=args.value;save(db);return resp({id:id});}
+   if(a==='records.replace'||a==='records.put'){db[col][args.id]=args.value;save(db);return resp({id:args.id});}
+   if(a==='records.delete'){delete db[col][args.id];save(db);return resp({ok:true});}
+   if(a==='records.get')return resp({record:db[col][args.id]?{id:args.id,value:db[col][args.id]}:null});
+   return resp({ok:true});
+  })();
+ };
+})();
+</script>
+<meta name="theme-color" content="#2e7d32"><meta name="mobile-web-app-capable" content="yes">
   <script data-metaai-device-permissions="1">(function installDevicePermissionRuntime() {
   if (window.parent === window)
     return;
@@ -6876,6 +6899,22 @@ void main() {
    requestAnimationFrame(loop);
  }
  requestAnimationFrame(loop);
+})();
+</script>
+<script>
+(function(){
+ function mulai(){
+  var Cap=window.Capacitor; if(!Cap||!Cap.Plugins||!Cap.Plugins.AdMob)return;
+  var AdMob=Cap.Plugins.AdMob;
+  AdMob.initialize({initializeForTesting:true}).then(function(){
+   return AdMob.showBanner({adId:'ca-app-pub-3940256099942544/6300978111',adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:0,isTesting:true});
+  }).catch(function(e){console.log('AdMob',e)});
+  window.KL_IKLAN_HADIAH=function(){
+   AdMob.prepareRewardVideoAd({adId:'ca-app-pub-3940256099942544/5224354917',isTesting:true}).then(function(){return AdMob.showRewardVideoAd();}).catch(function(e){console.log(e)});
+  };
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(mulai,1500)});
+ else setTimeout(mulai,1500);
 })();
 </script>
 </body>
