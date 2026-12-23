@@ -7062,5 +7062,62 @@ void main() {
  document.body.appendChild(bb);
 })();
 </script>
+<script>
+(function(){
+ var warga=['Pak Karto','Bu Sari','Mas Dedi','Mbak Sinta','Pak Slamet','Bu Warti','Dimas','Dewi','Pak Wiryo','Bu Tini'];
+ var gosip=[
+  'Jarene Pak Lurah arep gawe lomba mancing minggu ngarep 🎣',
+  'Rega cabai lagi munggah, sing duwe kebon cabai lagi seneng 🌶️',
+  'Bu Sari jarene arep mbukak warung anyar nang cedhak sawah 🍜',
+  'Sapi ne Pak Karto wingi ucul, dioyak wong sak kampung 🐄😂',
+  'Jarene pasar malem arep teka maneh wulan ngarep 🎡',
+  'Mas Dedi jarene lagi cedhak karo Mbak Sinta 👀',
+  'Iwak lele nang kolam lagi gedhe-gedhe, wayahe panen 🐟',
+  'Jarene dalan nang sawah arep dicor, ben ora becek maneh 🚜'
+ ];
+ var guyon=[
+  'Kenapa pitik nyebrang dalan? Arep nang warung, lali nggawa duit 🐔😂',
+  'Sapi muni opo nek lagi seneng? Moooo...ntap! 🐄😂',
+  'Kenapa wedus ora tau telat? Soale tangine isuk-isuk ngembik 🐐😂',
+  'Iwak lele nek lagi galau muni opo? Lele... lelah hayati 🐟😂',
+  'Kenapa petani ora tau kesasar? Soale dalane wis diapalke sikile 🌾😂',
+  'Bebek nek mlaku kok goyang? Soale ora duwe sikil cadangan 🦆😂'
+ ];
+ function acak(a){return a[Math.floor(Math.random()*a.length)]}
+ function tampil(judul,isi,tombol){
+   var old=document.getElementById('kl-ngobrol');if(old)old.remove();
+   var box=document.createElement('div');box.id='kl-ngobrol';
+   box.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:99998;background:rgba(23,48,31,.9);color:#fff8e7;border:2px solid #f2b705;border-radius:18px;padding:14px 16px;width:92vw;max-width:400px;text-align:center;font-family:sans-serif';
+   box.innerHTML='<div style="font-size:19px;font-weight:800">'+judul+'</div><div style="margin:9px 0;font-size:15px;line-height:1.45">'+isi+'</div>';
+   (tombol||[['👍 Wis, matur nuwun',null]]).forEach(function(p){
+     var btn=document.createElement('button');btn.textContent=p[0];
+     btn.style.cssText='margin:4px;padding:11px 15px;border:0;border-radius:12px;background:#ff8c00;color:#fff;font-weight:800;font-size:15px';
+     btn.onclick=function(){if(p[1])p[1](box);else box.remove();};
+     box.appendChild(btn);
+   });
+   document.body.appendChild(box);
+ }
+ var b=document.createElement('button');b.textContent='💬 NGOBROL';
+ b.style.cssText='position:fixed;left:10px;top:210px;z-index:99998;background:#8e44ad;color:#fff;border:2px solid #fff;border-radius:999px;padding:9px 13px;font-weight:800;font-size:13px;box-shadow:0 3px 10px rgba(0,0,0,.35)';
+ b.onclick=function(){
+   var w=acak(warga);
+   tampil('💬 '+w,'Arep ngobrol opo karo '+w+'?',[
+    ['💸 Utang',function(){
+       var jumlah=acak([20000,50000,100000]);
+       tampil('💸 '+w,'"Aku utang Rp'+jumlah.toLocaleString('id-ID')+' dhisik ya, sesuk tak balekke luwih."',[
+        ['✅ Wenehi',function(box){if(window.KL_UBAH_DUIT)window.KL_UBAH_DUIT(-jumlah);
+           setTimeout(function(){if(window.KL_UBAH_DUIT)window.KL_UBAH_DUIT(Math.round(jumlah*1.2));},60000);
+           box.innerHTML='<div style="font-size:17px;font-weight:800">💸 Duit -Rp'+jumlah.toLocaleString('id-ID')+'<br>Sesuk dibalekke luwih, enteni sedhela</div>';
+           setTimeout(function(){box.remove()},3500);}],
+        ['🙏 Sepurane, durung ana',function(box){box.remove();}]
+       ]);
+    }],
+    ['👂 Gosip',function(){tampil('👂 Gosip saka '+w,'"'+acak(gosip)+'"');}],
+    ['😂 Guyon',function(){tampil('😂 '+w,acak(guyon));}]
+   ]);
+ };
+ document.body.appendChild(b);
+})();
+</script>
 </body>
 </html>
