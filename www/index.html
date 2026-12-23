@@ -24,7 +24,36 @@
   if(url!=='actions'&&!url.endsWith('/actions'))return orig(input,init);
   return (async function(){
    var req={};try{req=JSON.parse((init&&init.body)||'{}')}catch(e){}
-   var a=req.action,args=req.args||{},col=args.collection||'items',db=load();db[col]=db[col]||{};
+   var a=req.action,args=req.args||{},col=args.collection||'items';
+   function resp2(d){return new Response(JSON.stringify({data:d}),[STRIPPED]
+   if(col==='kampung_life_rooms'){
+     try{
+       var API='AIzaSyCHs_yAno-KWAHRyVJijCmXnbWglO-WHfM';
+       if(!window.KL_TOKEN){
+         var tr=await orig('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({returnSecureToken:true})});
+         var tj=await tr.json();window.KL_TOKEN=tj.idToken;
+       }
+       var base='https://firestore.googleapis.com/v1/projects/kampung-life-indonesia/databases/(default)/documents/';
+       var hdr={Authorization:'Bearer '+window.KL_TOKEN,'content-type':'application/json'};
+       if(a==='records.create'||a==='records.replace'||a==='records.put'){
+         var rv=args.value;window.KL_ROOM=rv.room;
+         await orig(base+'rooms/'+encodeURIComponent(rv.room)+'/players/'+encodeURIComponent(rv.playerId),{method:'PATCH',headers:hdr,body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(rv)}}})});
+         return resp2({id:rv.room+'/'+rv.playerId});
+       }
+       if(a==='records.list'){
+         var room=window.KL_ROOM;if(!room)return resp2({records:[],next_cursor:null});
+         var lr=await orig(base+'rooms/'+encodeURIComponent(room)+'/players',{headers:hdr});
+         var lj=await lr.json();var recs=((lj&&lj.documents)||[]).map(function(d){try{var v=JSON.parse(d.fields.data.stringValue);return{id:v.room+'/'+v.playerId,value:v};}catch(e){return null;}}).filter(Boolean);
+         return resp2({records:recs,next_cursor:null});
+       }
+       if(a==='records.delete'&&args.id&&args.id.indexOf('/')>0){
+         var p=args.id.split('/');await orig(base+'rooms/'+encodeURIComponent(p[0])+'/players/'+encodeURIComponent(p[1]),{method:'DELETE',headers:hdr});
+         return resp2({ok:true});
+       }
+       return resp2({ok:true});
+     }catch(e){console.log('room',e);return resp2({records:[],next_cursor:null,ok:true});}
+   }
+   var db=load();db[col]=db[col]||{};
    function resp(d){return new Response(JSON.stringify({data:d}),{status:200,headers:{'content-type':'application/json'}})}
    if(a==='records.list')return resp({records:Object.keys(db[col]).map(function(id){var v=salin(db[col][id]);if(col==='kampung_life_profiles'&&v&&v.profileName&&v.game&&typeof v.game.money==='number'){var b=bonus()[v.profileName]||0;if(!(v.profileName in loadedBonus))loadedBonus[v.profileName]=b;v.game.money+=b;}return{id:id,value:v}}),next_cursor:null});
    if(a==='records.create'){var id='lokal-'+Date.now();var v=salin(args.value);if(col==='kampung_life_profiles'&&v&&v.profileName&&v.game&&typeof v.game.money==='number')v.game.money-=(loadedBonus[v.profileName]||0);db[col][id]=v;save(db);return resp({id:id});}
