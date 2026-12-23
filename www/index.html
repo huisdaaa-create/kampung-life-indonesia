@@ -10,6 +10,12 @@
  function save(db){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
  var BKEY='kl_bonus_v1',loadedBonus={};
  function bonus(){try{return JSON.parse(localStorage.getItem(BKEY))||{}}catch(e){return{}}}
+ window.KL_UBAH_DUIT=function(jumlah){
+   var db=load(),col=db['kampung_life_profiles']||{},best=null,bestT='';
+   Object.keys(col).forEach(function(id){var v=col[id];if(v&&v.profileName&&(v.savedAt||'')>=bestT){bestT=v.savedAt||'';best=v.profileName;}});
+   if(!best)return null;
+   var b=bonus();b[best]=(b[best]||0)+jumlah;localStorage.setItem(BKEY,JSON.stringify(b));return best;
+ };
  window.KL_TAMBAH_HADIAH=function(){
    var db=load(),col=db['kampung_life_profiles']||{},best=null,bestT='';
    Object.keys(col).forEach(function(id){var v=col[id];if(v&&v.profileName&&(v.savedAt||'')>=bestT){bestT=v.savedAt||'';best=v.profileName;}});
@@ -55,7 +61,7 @@
    }
    var db=load();db[col]=db[col]||{};
    function resp(d){return new Response(JSON.stringify({data:d}),{status:200,headers:{'content-type':'application/json'}})}
-   if(a==='records.list')return resp({records:Object.keys(db[col]).map(function(id){var v=salin(db[col][id]);if(col==='kampung_life_profiles'&&v&&v.profileName&&v.game&&typeof v.game.money==='number'){var b=bonus()[v.profileName]||0;if(!(v.profileName in loadedBonus))loadedBonus[v.profileName]=b;v.game.money+=b;}return{id:id,value:v}}),next_cursor:null});
+   if(a==='records.list')return resp({records:Object.keys(db[col]).map(function(id){var v=salin(db[col][id]);if(col==='kampung_life_profiles'&&v&&v.profileName&&v.game&&typeof v.game.money==='number'){var b=bonus()[v.profileName]||0;if(!(v.profileName in loadedBonus))loadedBonus[v.profileName]=b;v.game.money+=b;var sj=localStorage.getItem('kl_baju');if(sj!==null)v.game.shirt=parseInt(sj);}return{id:id,value:v}}),next_cursor:null});
    if(a==='records.create'){var id='lokal-'+Date.now();var v=salin(args.value);if(col==='kampung_life_profiles'&&v&&v.profileName&&v.game&&typeof v.game.money==='number')v.game.money-=(loadedBonus[v.profileName]||0);db[col][id]=v;save(db);return resp({id:id});}
    if(a==='records.replace'||a==='records.put'){var v=salin(args.value);if(col==='kampung_life_profiles'&&v&&v.profileName&&v.game&&typeof v.game.money==='number')v.game.money-=(loadedBonus[v.profileName]||0);db[col][args.id]=v;save(db);return resp({id:args.id});}
    if(a==='records.delete'){delete db[col][args.id];save(db);return resp({ok:true});}
@@ -6998,6 +7004,62 @@ void main() {
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(mulai,2000)});
  else setTimeout(mulai,2000);
+})();
+</script>
+<script>
+(function(){
+ var kejadian=[
+  {t:'🐔 DIOYAK PITIK!',d:'Pitik e nesu, kowe dioyak muter-muter nang latar!',a:'🏃 Mlayu',b:'🌽 Wenehi jagung',ea:0,eb:-2000,ra:'Wis lolos, kesel tok 😂',rb:'Pitik e anteng, duit -Rp2.000'},
+  {t:'🐄 DIOYAK SAPI!',d:'Sapi ne ucul, mlayu nang arahmu!',a:'🧗 Munggah pager',b:'🌿 Wenehi suket',ea:0,eb:-3000,ra:'Slamet nang nduwur pager 😂',rb:'Sapi ne manut, duit -Rp3.000'},
+  {t:'😎 DITODONG PREMAN!',d:'Preman njaluk duit rokok nang pinggir dalan.',a:'💸 Wenehi Rp10.000',b:'🏃 Mlayu wae',ea:-10000,eb:0,ra:'Preman e lunga, duit -Rp10.000',rb:'Mlayu banter, preman e ketinggalan 😂'},
+  {t:'🐐 WEDUS MLEBU OMAH!',d:'Wedus e mlebu omah, mangan godhong nang meja.',a:'🚪 Usir alon-alon',b:'📸 Foto dhisik',ea:0,eb:5000,ra:'Wedus e metu, omah resik maneh',rb:'Foto e viral! Duit +Rp5.000'},
+  {t:'🦆 BEBEK NYEBRANG!',d:'Bebek sak barisan nyebrang dalan, kowe kudu ngenteni.',a:'⏳ Enteni',b:'📣 Klakson',ea:2000,eb:0,ra:'Warga seneng, diwenehi Rp2.000',rb:'Bebek e tetep santai 😂'},
+  {t:'🐒 KETHEK NYOLONG PISANG!',d:'Kethek njupuk pisangmu terus mlayu nang wit.',a:'🍌 Ikhlas wae',b:'🏃 Oyak',ea:0,eb:8000,ra:'Kethek e seneng 😂',rb:'Pisang e bali, entuk Rp8.000'}
+ ];
+ function popup(k){
+   if(document.getElementById('kl-kejadian'))return;
+   var box=document.createElement('div');box.id='kl-kejadian';
+   box.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:99998;background:rgba(23,48,31,.88);color:#fff8e7;border:2px solid #f2b705;border-radius:18px;padding:14px 16px;width:92vw;max-width:400px;text-align:center;font-family:sans-serif';
+   box.innerHTML='<div style="font-size:20px;font-weight:800">'+k.t+'</div><div style="margin:8px 0;font-size:15px">'+k.d+'</div>';
+   [[k.a,k.ea,k.ra],[k.b,k.eb,k.rb]].forEach(function(p){
+     var btn=document.createElement('button');btn.textContent=p[0];
+     btn.style.cssText='margin:4px;padding:11px 16px;border:0;border-radius:12px;background:#ff8c00;color:#fff;font-weight:800;font-size:15px';
+     btn.onclick=function(){
+       if(p[1]&&window.KL_UBAH_DUIT)window.KL_UBAH_DUIT(p[1]);
+       box.innerHTML='<div style="font-size:17px;font-weight:800">'+p[2]+'</div>'+(p[1]?'<div style="font-size:13px;margin-top:6px">Metu-mlebu maneh ben duite owah</div>':'');
+       setTimeout(function(){box.remove()},3200);
+     };
+     box.appendChild(btn);
+   });
+   document.body.appendChild(box);
+   setTimeout(function(){if(box.parentNode)box.remove()},20000);
+ }
+ setInterval(function(){
+   var ingame=[].slice.call(document.querySelectorAll('button')).some(function(x){return x.textContent.indexOf('INTERAKSI')>=0});
+   if(ingame&&Math.random()<0.75)popup(kejadian[Math.floor(Math.random()*kejadian.length)]);
+ },90000);
+
+ // tombol pilihan baju
+ var baju=[['🏠 Klambi Omah',3],['👔 Dinas Lurah',0],['🤵 Dinas Bupati',1],['🎖️ Dinas Presiden',2],['🌾 Klambi Petani',4],['🧑‍🌾 Klambi Sawah',5]];
+ var bb=document.createElement('button');bb.textContent='👕 BAJU';
+ bb.style.cssText='position:fixed;left:10px;top:164px;z-index:99998;background:#2e8b57;color:#fff;border:2px solid #fff;border-radius:999px;padding:9px 13px;font-weight:800;font-size:13px;box-shadow:0 3px 10px rgba(0,0,0,.35)';
+ bb.onclick=function(){
+   var old=document.getElementById('kl-baju-menu');if(old){old.remove();return;}
+   var menu=document.createElement('div');menu.id='kl-baju-menu';
+   menu.style.cssText='position:fixed;left:10px;top:206px;z-index:99998;background:rgba(23,48,31,.92);border-radius:16px;padding:10px;font-family:sans-serif';
+   baju.forEach(function(p){
+     var btn=document.createElement('button');btn.textContent=p[0];
+     btn.style.cssText='display:block;width:190px;margin:5px 0;padding:11px;border:0;border-radius:12px;background:#fff8e7;color:#14532d;font-weight:800;font-size:15px;text-align:left';
+     btn.onclick=function(){localStorage.setItem('kl_baju',String(p[1]));menu.remove();
+       bb.textContent=p[0];
+       var t=document.createElement('div');t.textContent='👕 Ganti '+p[0]+' — metu-mlebu maneh ben ketok';
+       t.style.cssText='position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:99998;background:rgba(0,0,0,.75);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;font-family:sans-serif';
+       document.body.appendChild(t);setTimeout(function(){t.remove()},3500);};
+     menu.appendChild(btn);
+   });
+   document.body.appendChild(menu);
+ };
+ document.body.appendChild(bb);
 })();
 </script>
 </body>
